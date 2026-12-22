@@ -20,15 +20,15 @@ The air is still when you start. Every basket makes it windier, until it's at it
 
 | | Touch | Mouse | Keyboard |
 | --- | --- | --- | --- |
-| Drag | Pull back, away from the bin, and let go | The same, with the button held | |
 | Flick | Swipe up, towards the bin | The same, with the button held | |
+| Drag | Pull back, away from the bin, and let go | The same, with the button held | |
 | Aim and throw | | | ← ↑ ↓ → or WASD, then Space |
 | Change between drag and flick | Button, top right | Button, top right | F |
 | Pause / take a screenshot | Buttons, top right | Buttons, top right | P or Escape / C |
 | Change paper or room | In the pause menu | In the pause menu | N |
 | Mute | Button, top left | Button, top left | M |
 
-A longer line is a longer throw, and its angle sets the direction. While you drag, dots show the first third of the throw as it would be in still air. A flick is too quick for that. To cancel a drag, go back to where you started. To cancel a flick, stop before you lift your finger. Every throw leaves a white trail until the next one, so you can see where the wind took it.
+You start with flicking, and the game remembers if you change. A longer line is a longer throw, and its angle sets the direction. While you drag, dots show the first third of the throw as it would be in still air. A flick is too quick for that. To cancel a drag, go back to where you started. To cancel a flick, stop before you lift your finger. Every throw leaves a white trail until the next one, so you can see where the wind took it.
 
 ## Development
 

@@ -105,7 +105,7 @@ export class Game {
     if (this.coarse) root.classList.add('touched')
 
     const kept = readChoice()
-    this.zone = options.zone ?? kept.zone ?? 'classroom'; this.paper = options.paper ?? kept.paper ?? 'lined'; this.way = options.way ?? kept.way ?? 'drag'; this.fixed = options.wind
+    this.zone = options.zone ?? kept.zone ?? 'classroom'; this.paper = options.paper ?? kept.paper ?? 'lined'; this.way = options.way ?? kept.way ?? 'flick'; this.fixed = options.wind
     this.dots.frustumCulled = false; this.dots.renderOrder = 4
     this.scene.add(this.ball.root, this.litter.mesh, this.trail.mesh, this.dots)
     this.choices(); this.setPaper(); this.enter()
