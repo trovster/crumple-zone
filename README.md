@@ -46,7 +46,7 @@ Add these to the URL to jump to a view:
 
 ## How it works
 
-Wind isn't a special force. `src/sim/Wind.ts` gives the speed of the air at any point and moment, and the ball's ordinary drag does the rest. The same function moves the pale lines in the air, the curtains and the ribbons, so what you see is what pushes the ball. To add a room, add its bin, furniture, windows and winds to `src/sim/Zones.ts`. The room you see is drawn from the same table as the room you hit, and the tests check that every throw in it is possible.
+Wind isn't a special force. `src/sim/Wind.ts` gives the speed of the air at any point and moment, and the ball's ordinary drag does the rest. The same function moves the pale lines in the air, the curtains and the ribbons, so what you see is what pushes the ball. To add a room, add its bin, furniture, windows and winds to `src/sim/Zones.ts`. The room you see is drawn from the same table as the room you hit, and the tests check that there's always a throw that goes in.
 
 - `src/sim/`: the wind, the ball, the rooms and the streak. It doesn't use three.js and runs on a fixed 60 Hz step, so tests can replay it exactly.
 - `src/game/`: the paper (`Papers.ts`), the sheet and the ball it becomes (`BallView.ts`), the rooms (`RoomView.ts`), everything that shows the wind (`WindView.ts`), the trail, the controls, the synthesised sound, and the camera and game loop (`Game.ts`).

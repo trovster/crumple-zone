@@ -44,7 +44,7 @@ button:active { scale: 0.97; }
 .make h1 img { width: min(46vw, 21vh, 300px); height: auto; aspect-ratio: 744 / 372; }
 .make header p { margin-top: 2px; font-size: clamp(15px, 2vh, 20px); letter-spacing: 0.02em; }
 .make .panel { pointer-events: auto; width: min(100%, 430px); padding: 14px 16px 16px; display: grid; gap: 10px; }
-legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+legend { padding: 0; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
 .papers div { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
 .zones div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 label { position: relative; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -62,7 +62,7 @@ label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px
 /* Short portrait phones need the height for the paper. */
 @media (orientation: portrait) and (max-height: 720px) {
   .make .panel { gap: 7px; padding: 10px 12px 12px; }
-  .papers span { height: 38px; } legend { margin-bottom: 4px; }
+  .papers span { height: 38px; } legend { margin-bottom: 7px; }
 }
 @media (orientation: landscape) {
   .make { align-items: flex-end; justify-content: center; gap: clamp(8px, 3vh, 26px); padding-right: calc(clamp(12px, 3vw, 48px) + var(--right)); }
@@ -75,7 +75,7 @@ label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px
   .make h1 img { width: 108px; }
   .make header p { display: none; }
   .make .panel { width: 392px; gap: 7px; padding: 10px 14px 12px; }
-  legend { font-size: 14px; margin-bottom: 4px; }
+  legend { font-size: 14px; margin-bottom: 7px; }
   .papers span { height: 34px; }
   .panel > button { min-height: 44px; }
 }
