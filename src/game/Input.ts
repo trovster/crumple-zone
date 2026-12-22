@@ -3,6 +3,12 @@ const ARROWS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1
 const JUST = 90
 
 export interface Spot { x: number; y: number }
+export interface Moment extends Spot { time: number }
+/** How fast the finger was going as it came up, in pixels a millisecond. It goes back at least `JUST`, because after a stutter there may be nothing more recent to compare with. */
+export function pace(trace: Moment[], end: Moment) {
+  const from = trace.findLast(p => end.time - p.time >= JUST) ?? trace[0]
+  return from ? Math.hypot(end.x - from.x, end.y - from.y) / Math.max(12, end.time - from.time) : 0
+}
 export interface Actions {
   /** A finger or the mouse goes down, moves or comes up. `speed` is how fast it was going then, in pixels a millisecond. */
   press(at: Spot): void
@@ -22,7 +28,7 @@ export interface Actions {
 export class Input {
   private keys = new Set<string>()
   private pointer?: number
-  private trace: (Spot & { time: number })[] = []
+  private trace: Moment[] = []
   private act: Actions
   private controller = new AbortController()
 
@@ -53,8 +59,7 @@ export class Input {
     surface.addEventListener('pointerup', e => {
       if (this.pointer !== e.pointerId) return
       this.pointer = undefined
-      const [first] = this.trace.filter(p => e.timeStamp - p.time < JUST)
-      act.release(first ? Math.hypot(e.clientX - first.x, e.clientY - first.y) / Math.max(12, e.timeStamp - first.time) : 0)
+      act.release(pace(this.trace, { x: e.clientX, y: e.clientY, time: e.timeStamp }))
     }, options)
     for (const type of ['pointercancel', 'lostpointercapture'] as const) surface.addEventListener(type, e => { if (this.pointer === e.pointerId) { this.pointer = undefined; act.cancel() } }, options)
     surface.addEventListener('contextmenu', e => e.preventDefault(), options)

@@ -3,7 +3,7 @@ import { after, test } from 'node:test'
 import { aiming } from './aim.mjs'
 import { modules } from './harness.mjs'
 
-const { server, result: [W, Z, B, P, N] } = await modules(['sim/Wind', 'sim/Zones', 'sim/Ball', 'sim/Play', 'sim/Noise'])
+const { server, result: [W, Z, B, P, N, I] } = await modules(['sim/Wind', 'sim/Zones', 'sim/Ball', 'sim/Play', 'sim/Noise', 'game/Input'])
 after(() => server.close())
 const { ZONES, ZONE_IDS } = Z, zones = ZONE_IDS.map(id => [id, ZONES[id]]), { fly, lands, solve, calm, casual, score, random } = aiming({ Ball: B, Noise: N, Play: P })
 const speed = v => Math.hypot(...v)
@@ -87,6 +87,12 @@ test('the wind keeps its strength while the ball is in the air', () => {
   const { force } = play
   for (let i = 0; i < 30; i++) { play.step(); assert.equal(play.force, force) }
   assert.equal(play.throw(calm), false)
+})
+test('a flick counts even if the game stutters, but not if the finger stops first', () => {
+  const at = (time, y) => ({ x: 0, y, time }), quick = [0, 20, 40, 60, 80, 100].map(t => at(t, -t * 1.5))
+  assert.ok(I.pace(quick, at(108, -150)) > 1); assert.ok(I.pace(quick.slice(0, 3), at(48, -60)) > 1)
+  assert.ok(I.pace([at(0, 0), at(108, -150)], at(116, -150)) > 1, 'one long stutter')
+  assert.equal(I.pace(quick, at(400, -150)), 0); assert.equal(I.pace([at(0, 0)], at(300, 0)), 0)
 })
 test('the bin never overflows and the floor holds 30', () => {
   const play = new P.Play(ZONES.classroom, 0, N.mulberry32(6), 0)
