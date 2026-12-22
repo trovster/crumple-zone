@@ -1,8 +1,7 @@
 import './style.css'
 import { Game } from './game/Game.ts'
-import type { Options } from './game/Game.ts'
 import { PAPER_IDS } from './game/Papers.ts'
-import { DESIGN_IDS } from './sim/Designs.ts'
+import { ZONE_IDS } from './sim/Zones.ts'
 
 declare global {
   interface Window {
@@ -26,20 +25,22 @@ if ((navigator as Navigator & { standalone?: boolean }).standalone) {
   addEventListener('load', fit)
 }
 
-// ?plane=arrow and ?paper=graph choose for you, ?at=fold|hand|air|net skips ahead, ?touch shows the touch controls and ?stats the numbers.
+// ?zone=corridor, ?paper=graph and ?throw=flick choose for you, ?wind=1 holds the wind at full strength, ?at=throw skips the opening, ?touch shows the touch
+// controls and ?stats the numbers.
 const params = new URLSearchParams(location.search), app = document.getElementById('app')!
 const pick = <T extends string>(key: string, from: readonly T[]) => from.find(id => id === params.get(key))
 try {
-  // The mat and the newspaper are drawn with this font, or one like it.
+  // The newspaper is drawn with this font, or one like it.
   await Promise.race([document.fonts.load('600 16px Outfit'), new Promise(done => setTimeout(done, 1500))])
+  const wind = params.has('wind') ? Number(params.get('wind')) : NaN
   const game = new Game(app, {
-    plane: pick('plane', DESIGN_IDS), paper: pick('paper', PAPER_IDS), at: pick<NonNullable<Options['at']>>('at', ['fold', 'hand', 'air', 'net']), stats: params.has('stats'),
+    zone: pick('zone', ZONE_IDS), paper: pick('paper', PAPER_IDS), way: pick('throw', ['drag', 'flick'] as const), wind: wind >= 0 && wind <= 1 ? wind : undefined, at: pick('at', ['throw'] as const), stats: params.has('stats'),
   })
   if (import.meta.env.DEV) Object.assign(window, { game })
   if (import.meta.hot) import.meta.hot.dispose(() => game.dispose())
 } catch (error) {
   app.dataset.state = 'failed'
-  window.failed('Whoosh needs WebGL. Turn on graphics acceleration and reload to fold a plane.')
+  window.failed('Crumple Zone needs WebGL. Turn on graphics acceleration and reload to play.')
   console.error(error)
 }
 

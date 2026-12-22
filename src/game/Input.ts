@@ -1,130 +1,69 @@
-import { clamp } from '../sim/Noise.ts'
+const ARROWS = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] } as Record<string, [number, number]>
+/** Milliseconds before letting go that say whether the finger was still moving. */
+const JUST = 90
 
-const LEFT = ['ArrowLeft', 'KeyA'], RIGHT = ['ArrowRight', 'KeyD'], HOLD = ['Space', 'ArrowUp', 'KeyW']
-/** Degrees of tilt ignored around level, and degrees for a full turn. It only takes a gentle lean. */
-const LEVEL = 2
-const TIPPED = 16
-/** The share of the window's width the mouse moves for a full turn. */
-const SWING = 0.22
-
-/** How far a device leans to the right, in degrees, as seen on a screen rotated by `angle`. */
-export function lean(beta: number, gamma: number, angle = 0) {
-  const r = Math.PI / 180, a = angle * r
-  // Gravity in the device's axes, then turned to match the screen.
-  const x = Math.cos(beta * r) * Math.sin(gamma * r), y = -Math.sin(beta * r)
-  return Math.asin(clamp(x * Math.cos(a) - y * Math.sin(a), -1, 1)) / r
-}
-/** Degrees away from level to -1 to 1. */
-export const tipped = (degrees: number) => Math.sign(degrees) * clamp((Math.abs(degrees) - LEVEL) / (TIPPED - LEVEL), 0, 1)
-
+export interface Spot { x: number; y: number }
 export interface Actions {
-  /** A finger, the mouse or the space bar goes down, moves or comes up. Keys have no position. */
-  press(at?: { x: number; y: number }): void
-  move(at: { x: number; y: number }): void
-  release(): void
+  /** A finger or the mouse goes down, moves or comes up. `speed` is how fast it was going then, in pixels a millisecond. */
+  press(at: Spot): void
+  move(at: Spot): void
+  release(speed: number): void
   /** The press was taken away, by a phone call or by switching window. */
   cancel(): void
+  throw(): void
   pause(): void
   mute(): void
   photo(): void
+  way(): void
   again(): void
-  tilt(on: boolean): void
 }
 
-/** Hold to lift the nose. Steer with the keys, the mouse, two buttons or by leaning the device. */
+/** One finger or the mouse, and the keys. */
 export class Input {
   private keys = new Set<string>()
   private pointer?: number
-  private buttons = new Map<number, number>()
-  private mouse?: { from: number; now: number }
-  private leaning?: number
-  /** The lean that counts as level: however the device is being held. */
-  private rest?: number
+  private trace: (Spot & { time: number })[] = []
   private act: Actions
   private controller = new AbortController()
 
-  constructor(surface: HTMLElement, left: HTMLElement, right: HTMLElement, act: Actions) {
+  constructor(surface: HTMLElement, act: Actions) {
     this.act = act
-    const options = { signal: this.controller.signal }
+    const options = { signal: this.controller.signal }, once = { KeyP: act.pause, Escape: act.pause, KeyM: act.mute, KeyC: act.photo, KeyF: act.way, KeyN: act.again } as Record<string, () => void>
     addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement
-      if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) act.pause() }
-      else if (e.code === 'KeyM') { if (!e.repeat) act.mute() }
-      else if (e.code === 'KeyC') { if (!e.repeat) act.photo() }
-      else if (e.code === 'KeyN') { if (!e.repeat) act.again() }
+      if (once[e.code]) { if (!e.repeat) once[e.code]!() }
       // The arrows and the space bar already work the choices and whichever button has the focus.
-      else if (!typing && [...LEFT, ...RIGHT, ...HOLD].includes(e.code)) {
+      else if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) && (ARROWS[e.code] || e.code === 'Space')) {
         e.preventDefault()
-        if (this.keys.has(e.code)) return
-        this.keys.add(e.code)
-        if (HOLD.includes(e.code)) act.press()
+        if (e.code !== 'Space') this.keys.add(e.code); else if (!e.repeat) act.throw()
       }
     }, options)
-    addEventListener('keyup', e => { if (this.keys.delete(e.code) && HOLD.includes(e.code)) act.release() }, options)
+    addEventListener('keyup', e => this.keys.delete(e.code), options)
     addEventListener('blur', () => this.drop(), options)
     document.addEventListener('visibilitychange', () => document.hidden && this.drop(), options)
 
+    const spot = (e: PointerEvent) => { const at = { x: e.clientX, y: e.clientY }; this.trace.push({ ...at, time: e.timeStamp }); return at }
     surface.addEventListener('pointerdown', e => {
       if (this.pointer !== undefined || e.button) return
       try { surface.setPointerCapture(e.pointerId) } catch { /* It has already gone. */ }
-      this.pointer = e.pointerId
-      act.press({ x: e.clientX, y: e.clientY })
+      this.pointer = e.pointerId; this.trace.length = 0
+      act.press(spot(e))
     }, options)
-    surface.addEventListener('pointermove', e => { if (this.pointer === e.pointerId) act.move({ x: e.clientX, y: e.clientY }) }, options)
-    surface.addEventListener('pointerup', e => { if (this.pointer === e.pointerId) { this.pointer = undefined; act.release() } }, options)
+    surface.addEventListener('pointermove', e => { if (this.pointer === e.pointerId) act.move(spot(e)) }, options)
+    surface.addEventListener('pointerup', e => {
+      if (this.pointer !== e.pointerId) return
+      this.pointer = undefined
+      const [first] = this.trace.filter(p => e.timeStamp - p.time < JUST)
+      act.release(first ? Math.hypot(e.clientX - first.x, e.clientY - first.y) / Math.max(12, e.timeStamp - first.time) : 0)
+    }, options)
     for (const type of ['pointercancel', 'lostpointercapture'] as const) surface.addEventListener(type, e => { if (this.pointer === e.pointerId) { this.pointer = undefined; act.cancel() } }, options)
     surface.addEventListener('contextmenu', e => e.preventDefault(), options)
-    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') this.mouse = { from: this.mouse?.from ?? e.clientX, now: e.clientX } }, options)
-
-    for (const [button, way] of [[left, -1], [right, 1]] as const) {
-      button.addEventListener('pointerdown', e => { e.preventDefault(); try { button.setPointerCapture(e.pointerId) } catch { /* It has already gone. */ } this.buttons.set(e.pointerId, way) }, options)
-      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) button.addEventListener(type, e => this.buttons.delete(e.pointerId), options)
-      button.addEventListener('contextmenu', e => e.preventDefault(), options)
-    }
     // iPad Safari ignores user-scalable=no.
     for (const type of ['gesturestart', 'gesturechange']) document.addEventListener(type, e => e.preventDefault(), { ...options, passive: false })
   }
-
-  private read = (e: DeviceOrientationEvent) => {
-    if (e.beta === null || e.gamma === null) return
-    const now = lean(e.beta, e.gamma, screen.orientation?.angle ?? Number((window as { orientation?: number }).orientation ?? 0)), first = this.leaning === undefined
-    this.rest ??= now
-    this.leaning = tipped(now - this.rest)
-    if (first) this.act.tilt(true)
-  }
-  get tilting() { return this.leaning !== undefined }
-  /** Call this from a tap, because that's when iOS asks for permission. The first reading turns tilt on, so without a sensor it stays off. */
-  async tiltOn() {
-    if (this.tilting) return
-    const D = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined
-    if (D?.requestPermission && await D.requestPermission().catch(() => 'denied') !== 'granted') return
-    this.rest = undefined
-    addEventListener('deviceorientation', this.read, { signal: this.controller.signal })
-  }
-  tiltOff() {
-    removeEventListener('deviceorientation', this.read)
-    this.leaning = undefined
-    this.act.tilt(false)
-  }
-  /** Takes however the device is held next, and wherever the mouse is now, as straight on. */
-  level() { this.rest = undefined; if (this.leaning) this.leaning = 0; if (this.mouse) this.mouse.from = this.mouse.now }
-
-  get hold() { return this.pointer !== undefined || HOLD.some(k => this.keys.has(k)) }
-  get steer() {
-    const down = (keys: string[]) => Number(keys.some(k => this.keys.has(k)))
-    const pressed = down(RIGHT) - down(LEFT) + [...this.buttons.values()].reduce((a, b) => a + b, 0)
-    if (pressed) return clamp(pressed, -1, 1)
-    if (this.leaning !== undefined) return this.leaning
-    if (!this.mouse) return 0
-    const off = (this.mouse.now - this.mouse.from) / (innerWidth * SWING)
-    return Math.sign(off) * clamp((Math.abs(off) - 0.08) / 0.92, 0, 1)
-  }
+  /** Which way the arrow keys are held: right and up are positive. */
+  get arrows(): [number, number] { return [...this.keys].reduce<[number, number]>(([x, y], k) => [x + ARROWS[k]![0], y + ARROWS[k]![1]], [0, 0]) }
   /** Lets go of everything. */
-  drop() {
-    const held = this.hold
-    this.keys.clear(); this.buttons.clear(); this.pointer = undefined
-    if (held) this.act.cancel()
-  }
+  drop() { this.keys.clear(); if (this.pointer !== undefined) { this.pointer = undefined; this.act.cancel() } }
   dispose() { this.controller.abort() }
 }

@@ -19,14 +19,14 @@ const offline = {
     this.emitFile({
       type: 'asset',
       fileName: 'sw.js',
-      source: `const CACHE = 'whoosh-${hash.digest('hex').slice(0, 10)}'
+      source: `const CACHE = 'crumple-zone-${hash.digest('hex').slice(0, 10)}'
 const FILES = ${JSON.stringify(files)}
 self.addEventListener('install', (e) => {
   // no-cache: check with the server, or a file the browser still holds from the last version ends up in this one
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()))
 })
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('whoosh-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('crumple-zone-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
 })
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return
@@ -51,10 +51,10 @@ const loader = {
         const answer = await fetch('${file}'), parts = []
         if (!answer.ok) throw new Error(answer.statusText)
         let got = 0
-        // The last tenth is for building the hall.
+        // The last tenth is for building the room.
         for (let reader = answer.body.getReader(), part; !(part = await reader.read()).done;) { parts.push(part.value); loaded((got += part.value.length) / ${Buffer.byteLength(script.code)} * 0.9) }
         await import(URL.createObjectURL(new Blob(parts, { type: 'text/javascript' })))
-      })().catch(error => { console.error(error); failed("Whoosh didn't finish loading. Check your connection, then reload.") })
+      })().catch(error => { console.error(error); failed("Crumple Zone didn't finish loading. Check your connection, then reload.") })
     </script>
   </body>`)
     },
@@ -64,11 +64,11 @@ const loader = {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'VITE_')
-  const site = (env.VITE_SITE_URL || 'https://whoosh.games.trovster.com/').replace(/\/?$/, '/')
+  const site = (env.VITE_SITE_URL || 'https://crumple-zone.games.trovster.com/').replace(/\/?$/, '/')
   return {
     // Works at a domain root or a GitHub Pages repository subpath.
     base: './',
-    server: { host: '0.0.0.0', allowedHosts: ['whoosh.test'] },
+    server: { host: '0.0.0.0', allowedHosts: ['crumple-zone.test'] },
     plugins: [offline, loader, { name: 'site-metadata', transformIndexHtml: (html) => html.replaceAll('__SITE_URL__', site).replace('__SPLASH__', readFileSync('brand/splash.svg', 'utf8').trim()) }],
     build: {
       chunkSizeWarningLimit: 700, // three.js

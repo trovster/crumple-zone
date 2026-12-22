@@ -1,13 +1,13 @@
 {
-  "name": "Whoosh",
-  "short_name": "Whoosh",
-  "description": "Fold, throw, fly.",
+  "name": "Crumple Zone",
+  "short_name": "Crumple Zone",
+  "description": "How good is your aim?",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "background_color": "#1f5f9f",
-  "theme_color": "#1f5f9f",
+  "background_color": "#2c5f50",
+  "theme_color": "#2c5f50",
   "icons": [
     { "src": "assets/ui/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "assets/ui/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }

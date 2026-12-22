@@ -6,25 +6,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Whoosh" />
-    <meta name="application-name" content="Whoosh" />
-    <meta name="theme-color" content="#1f5f9f" />
-    <meta name="description" content="Choose your paper, fold a plane and throw it across a sunny sports hall. No score, no timer, just gliding." />
+    <meta name="apple-mobile-web-app-title" content="Crumple Zone" />
+    <meta name="application-name" content="Crumple Zone" />
+    <meta name="theme-color" content="#2c5f50" />
+    <meta name="description" content="Crumple a sheet of paper and throw it into the bin, allowing for the wind from an open window, a fan or a draughty corridor. How many can you get in a row?" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Whoosh" />
-    <meta property="og:title" content="Whoosh — Fold, throw, fly" />
-    <meta property="og:description" content="Choose your paper, fold a plane and throw it across a sunny sports hall. No score, no timer." />
+    <meta property="og:site_name" content="Crumple Zone" />
+    <meta property="og:title" content="Crumple Zone — How good is your aim?" />
+    <meta property="og:description" content="Crumple a sheet of paper and throw it into the bin, allowing for the wind from an open window, a fan or a draughty corridor. How many can you get in a row?" />
     <meta property="og:url" content="__SITE_URL__" />
     <meta property="og:image" content="__SITE_URL__assets/img/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Whoosh. A folded paper plane gliding through sunbeams in a school sports hall." />
+    <meta property="og:image:alt" content="Crumple Zone. A crumpled ball of paper on its way to a wire bin in a sunny classroom." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Whoosh — Fold, throw, fly" />
-    <meta name="twitter:description" content="Choose your paper, fold a plane and throw it across a sunny sports hall. No score, no timer." />
+    <meta name="twitter:title" content="Crumple Zone — How good is your aim?" />
+    <meta name="twitter:description" content="Crumple a sheet of paper and throw it into the bin, allowing for the wind from an open window, a fan or a draughty corridor. How many can you get in a row?" />
     <meta name="twitter:image" content="__SITE_URL__assets/img/og-image.jpg" />
-    <meta name="twitter:image:alt" content="Whoosh. A folded paper plane gliding through sunbeams in a school sports hall." />
+    <meta name="twitter:image:alt" content="Crumple Zone. A crumpled ball of paper on its way to a wire bin in a sunny classroom." />
     <link rel="canonical" href="__SITE_URL__" />
     <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%assets/ui/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%assets/ui/apple-touch-icon.png" />
@@ -61,10 +61,10 @@
     <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
     <link rel="apple-touch-startup-image" href="%BASE_URL%assets/startup/2732x2048.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
     <link rel="manifest" href="%BASE_URL%site.webmanifest" />
-    <title>Whoosh — Fold, throw, fly</title>
+    <title>Crumple Zone — How good is your aim?</title>
     <style>
-      html { background: #1f5f9f; }
-      #splash { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 20px; background: #1f5f9f; color: #fff8e8; font: 600 18px/1.4 Outfit, system-ui, sans-serif; text-align: center; transition: opacity 0.5s, visibility 0s 0.5s; }
+      html { background: #2c5f50; }
+      #splash { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 20px; background: #2c5f50; color: #fff8e8; font: 600 18px/1.4 Outfit, system-ui, sans-serif; text-align: center; transition: opacity 0.5s, visibility 0s 0.5s; }
       #splash svg { width: min(70vw, 420px, 120vh); height: auto; }
       #splash p { margin: 0; padding: 0 24px; }
       #splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -94,47 +94,36 @@
   </head>
   <body>
     <div id="app" data-state="making">
-      <canvas id="hall" role="img" aria-label="A paper plane in a sunny school sports hall"></canvas>
-      <svg id="guide" aria-hidden="true"><line class="glow"/><line class="dash"/><circle r="11"/></svg>
+      <canvas id="view" role="img" aria-label="A ball of paper in your hand, and a bin across a sunny school room"></canvas>
 
       <main class="make">
         <header>
-          <h1><img src="%BASE_URL%assets/ui/logo.svg" alt="Whoosh" width="744" height="320" /></h1>
-          <p>Fold, throw, fly.</p>
+          <h1><img src="%BASE_URL%assets/ui/logo.svg" alt="Crumple Zone" width="744" height="372" /></h1>
+          <p>How good is your aim?</p>
         </header>
         <form class="panel" id="choose">
           <fieldset class="papers"><legend>Paper</legend><div></div></fieldset>
-          <fieldset class="designs"><legend>Plane</legend><div></div></fieldset>
-          <p id="about"></p>
-          <div class="go">
-            <button type="submit" class="main" id="fold">Fold it myself</button>
-            <button type="button" id="watch">Watch it fold</button>
-          </div>
+          <fieldset class="zones"><legend>Room</legend><div></div></fieldset>
+          <button type="submit" class="main">Crumple it</button>
         </form>
       </main>
 
-      <div class="foot">
-        <p id="hint" role="status"></p>
-        <div id="power" aria-hidden="true"><i></i></div>
-        <button type="button" id="finish">Finish it for me</button>
-      </div>
-      <div class="steer" id="steer">
-        <button type="button" id="left" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-        <button type="button" id="right" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
-      </div>
+      <output id="score" aria-label="Streak"><b>0</b><span>in a row</span><small></small></output>
+      <div class="foot"><p id="hint" role="status" class="off"></p></div>
 
       <section class="paused" aria-label="Paused">
         <div class="panel">
-          <h2>Held in mid-air.</h2>
+          <h2>Paused for breath.</h2>
           <dl>
-            <div><dt>Throw</dt><dd><span class="mouse">Drag back and let go,<br />or hold <kbd>Space</kbd></span><span class="touch">Drag back and let go</span></dd></div>
-            <div><dt>Lift the nose</dt><dd><span class="mouse">Hold the button or <kbd>Space</kbd></span><span class="touch">Hold anywhere</span></dd></div>
-            <div><dt>Steer</dt><dd><span class="mouse">Move the mouse, or <kbd>←</kbd> <kbd>→</kbd></span><span class="touch">Arrows, or turn on tilt</span></dd></div>
-            <div class="mouse"><dt>Screenshot</dt><dd><kbd>C</kbd></dd></div>
-            <div class="mouse"><dt>Mute</dt><dd><kbd>M</kbd></dd></div>
+            <div class="by-drag"><dt>Throw</dt><dd>Drag back, away from the bin, and let go</dd></div>
+            <div class="by-flick"><dt>Throw</dt><dd>Flick up, towards the bin</dd></div>
+            <div><dt>Further</dt><dd>Make the line longer</dd></div>
+            <div><dt>Wind</dt><dd>Stronger with every basket in a row</dd></div>
+            <div class="mouse"><dt>By keyboard</dt><dd><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> to aim and <kbd>Space</kbd> to throw</dd></div>
+            <div class="mouse"><dt>Other keys</dt><dd><kbd>F</kbd> drag or flick, <kbd>C</kbd> screenshot, <kbd>M</kbd> mute</dd></div>
           </dl>
           <button type="button" id="resume" class="main">Carry on</button>
-          <button type="button" id="remake">Make a new plane</button>
+          <button type="button" id="again">Change paper or room</button>
         </div>
       </section>
 
@@ -142,21 +131,19 @@
         <button id="mute" type="button" aria-pressed="false" aria-label="Mute">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.7l4.6 4.6M20.6 9.7L16 14.3"/></svg>
         </button>
-        <button id="tilt" class="touch" type="button" aria-pressed="false" aria-label="Tilt to steer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><g class="on"><rect x="8" y="5" width="8" height="14" rx="1.8" transform="rotate(24 12 12)"/><path d="M3 9.5a9.5 9.5 0 0 1 4-6M21 14.5a9.5 9.5 0 0 1-4 6"/></g><path class="off" d="M5.8 5h4.4A1.8 1.8 0 0 1 12 6.8v10.4A1.8 1.8 0 0 1 10.2 19H5.8A1.8 1.8 0 0 1 4 17.2V6.8A1.8 1.8 0 0 1 5.8 5zM16 9.7l4.6 4.6M20.6 9.7L16 14.3"/></svg>
-        </button>
       </nav>
       <nav class="buttons game" aria-label="Game">
-        <button id="again" type="button" aria-label="Make a new plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L18 7v13.5H6zM14.5 3.5V7H18M12 10.5v6M9 13.5h6"/></svg></button>
+        <button id="way" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g class="by-drag"><circle cx="12" cy="6.2" r="2.7"/><path d="M12 11.5v8M8.4 16.2l3.6 3.6 3.6-3.6"/></g><g class="by-flick"><circle cx="12" cy="17.8" r="2.7"/><path d="M12 12.5v-8M8.4 7.8L12 4.2l3.6 3.6"/></g></svg>
+        </button>
         <button id="pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
         <button id="photo" type="button" aria-label="Take a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v10.5H4z"/><circle cx="12" cy="13" r="3.2"/></svg></button>
       </nav>
-      <div class="blink" aria-hidden="true"></div>
       <div class="flash" aria-hidden="true"></div>
     </div>
-    <div id="splash" role="progressbar" aria-label="Loading Whoosh">__SPLASH__</div>
+    <div id="splash" role="progressbar" aria-label="Loading Crumple Zone">__SPLASH__</div>
     <script>
-      // The dots behind the plane light up as the game loads.
+      // The dots behind the ball light up as the game loads.
       {
         const splash = document.getElementById('splash'), trail = splash.querySelector('.trail'), lit = trail.cloneNode(), dots = Math.floor(trail.getTotalLength() / 25) + 1
         lit.setAttribute('opacity', 1); trail.after(lit)

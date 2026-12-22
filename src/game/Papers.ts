@@ -1,7 +1,9 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
-import { LONG, WIDE } from '../sim/Fold.ts'
 import { mulberry32 } from '../sim/Noise.ts'
 
+/** A sheet of A4, in millimetres. */
+const WIDE = 210
+const LONG = 297
 /** Pixels for each millimetre of paper. */
 const DOTS = 5
 type Pen = CanvasRenderingContext2D
@@ -35,11 +37,11 @@ function graph(pen: Pen) {
 }
 
 const STORIES = [
-  'Witnesses at the sports hall described a gentle landing on Tuesday, a short skid and then a round of applause from the caretaker, who had only come in to lock up.',
-  'It was a lovely one, said a spokesperson for the paper, which began the day as a shopping list. It is not yet known who threw it, or whether they have finished their homework.',
-  'Experts advise a firm crease and a light wrist. Hold the nose up too long, they warn, and it will stall, which is embarrassing but does no lasting harm.',
-  'The basketball hoop declined to comment. This is the third plane it has caught this week, and friends say it is starting to enjoy the attention.',
-  'Outlook: still air indoors, with warm patches near the windows in the afternoon. Visibility good. Chance of a second throw, one hundred per cent.',
+  'Witnesses in the classroom described a high, hopeful arc on Tuesday, a brush with the rim and then a round of applause from the caretaker, who had only come in to empty the bin.',
+  'It was going in until the window opened, said a spokesperson for the paper, which began the day as a shopping list. The window has declined to apologise.',
+  'Experts advise a relaxed wrist and a careful look at the curtains. Allow for the breeze, they warn, and then allow for it a little more.',
+  'The desk fan in the staff room turned its head slowly from side to side when asked for a comment. Friends say that it has always been like that.',
+  'Outlook: blustery indoors, with gusts near the windows and a draught along the corridor in the afternoon. Chance of a second throw, one hundred per cent.',
 ]
 function news(pen: Pen, page: number) {
   const serif = 'Georgia, "Times New Roman", serif', ink = '#3d3a36', random = mulberry32(page + 4)
@@ -61,20 +63,19 @@ function news(pen: Pen, page: number) {
   }
   pen.fillStyle = ink; pen.textAlign = 'center'
   const [title, headline, second] = page
-    ? ['Sport', 'Hoop catches another one', 'Caretaker “has seen worse”']
-    : ['The Daily Crease', 'Local plane lands safely', '“It just sort of glided”']
+    ? ['Sport', 'Eight in a row, says pupil', 'Caretaker “has seen better”']
+    : ['The Daily Crumple', 'Local ball just misses bin', '“It was the wind,” says thrower']
   text(title, WIDE / 2, 22, page ? 15 : 19, 'bold')
   line(pen, 10, 27, WIDE - 10, 27, ink, 0.6); line(pen, 10, 33, WIDE - 10, 33, ink, 0.3)
-  text('Late afternoon edition  ·  Free to anyone who can fold it', WIDE / 2, 31.3, 2.8, 'italic')
+  text('Late afternoon edition  ·  Free to anyone who can throw it', WIDE / 2, 31.3, 2.8, 'italic')
   text(headline, WIDE / 2, 50, 15, 'bold')
   text(second, WIDE / 2, 59, 6, 'italic')
-  // A picture made of dots: a plane over some hills.
+  // A picture made of dots: a ball on its way to a bin.
   const left = page ? 78 : 10, right = left + 122, top = 66, bottom = 146
   for (let y = top; y < bottom; y += 1.5) for (let x = left + (Math.round(y / 1.5) % 2) * 0.75; x < right; x += 1.5) {
-    const u = (x - left) / 122, v = (y - top) / 80, hill = 0.72 + 0.09 * Math.sin(u * 7 + page) + 0.04 * Math.sin(u * 17)
-    const wing = v > 0.3 + (0.8 - u) * 0.18 && v < 0.3 + (0.8 - u) * 0.62 && u > 0.28 && u < 0.8, fold = wing && v > 0.3 + (0.8 - u) * 0.36 && v < 0.3 + (0.8 - u) * 0.45
-    const tone = fold ? 0.72 : wing ? 0.05 : v > hill ? 0.8 - (v - hill) : 0.3 + v * 0.18
-    pen.beginPath(); pen.arc(x, y, 0.82 * Math.sqrt(tone), 0, 7); pen.fill()
+    const u = x - left, v = y - top, away = Math.hypot(u - 44, v - 24), slope = (v - 34) * 0.12, bin = v > 34 && v < 72 && u > 78 + slope && u < 108 - slope, arc = Math.abs(v - 24 - (u - 44) ** 2 * 0.03) < 1.2 && u < 34 && Math.floor(u / 5) % 2
+    const tone = away < 10 ? 0.06 + Math.max(0, (u - 44 + v - 24) / 28) + (Math.floor(u * 0.6 - v * 0.9) % 4 ? 0 : 0.2) : bin ? 0.75 + 0.2 * Math.sin((u + v) * 1.2) * Math.sin((u - v) * 1.2) : arc ? 0.8 : v > 68 ? 0.5 : 0.22 + v * 0.0014
+    pen.beginPath(); pen.arc(x, y, 0.82 * Math.sqrt(Math.min(1, tone)), 0, 7); pen.fill()
   }
   const beside = page ? 10 : 138
   column(beside, 69, 146, 60)
@@ -85,7 +86,7 @@ function news(pen: Pen, page: number) {
   for (let i = 0; i < 3; i++) column(10 + i * 65, 238, 290, 60)
 }
 
-/** Draws one side of a sheet, with its nose end at the top. */
+/** Draws one side of a sheet, with its top edge at the top. */
 function draw(id: PaperId, back: boolean) {
   const canvas = document.createElement('canvas')
   canvas.width = WIDE * DOTS; canvas.height = LONG * DOTS
