@@ -109,6 +109,8 @@ label:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 2px
 .paused dl div:not(.mouse) { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; }
 @media (hover: hover) and (pointer: fine) { .paused dl div.mouse { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; } .touched .paused dl div.mouse { display: none; } }
 .paused dt { font-weight: 600; white-space: nowrap; }
+/* A key stays on the same line as what it does. */
+.paused dd span { white-space: nowrap; }
 kbd { display: inline-block; min-width: 1.7em; padding: 0 0.4em; border: 1px solid rgb(255 248 232 / 0.5); border-radius: 6px; font: inherit; font-size: 0.88em; text-align: center; }
 @media (max-height: 460px) { .paused .panel { padding: 14px 20px; gap: 8px; } .paused h2 { font-size: 20px; } .paused dl { margin: 0 0 4px; gap: 3px; font-size: 14px; } .paused .panel > button { min-height: 44px; } }
 
