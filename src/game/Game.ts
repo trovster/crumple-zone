@@ -75,6 +75,8 @@ export class Game {
   private beaten = false
   private note = { text: '', until: 0 }
 
+  /** Where the sun is: 0 over the desk, and 1 or more in the room. */
+  private turned = NaN
   private from?: Shot
   private moving = 1
   private shot?: Shot
@@ -143,7 +145,7 @@ export class Game {
     const sizer = new ResizeObserver(() => { this.resize(); if (this.state === 'paused') this.draw(0) })
     sizer.observe(canvas); signal.addEventListener('abort', () => sizer.disconnect())
     this.resize()
-    if (options.at) { this.start(); this.first = 9; this.moving = 1; this.shot = undefined; this.room.focus() }
+    if (options.at) { this.start(); this.first = 9; this.moving = 1; this.shot = undefined }
     this.last = performance.now()
     this.renderer.setAnimationLoop(now => this.frame(now))
   }
@@ -186,7 +188,7 @@ export class Game {
     this.room?.dispose(); this.wind?.dispose()
     this.room = new RoomView(this.zone, this.coarse); this.wind = new WindView(zone)
     this.scene.add(this.room.root, this.wind.root)
-    this.room.focus(this.state === 'making')
+    this.turned = NaN
     this.play = new Play(zone, this.best[this.zone], Math.random, this.fixed)
     this.clear(); this.beaten = false
     this.sound?.enter(zone.winds[0]!.source, zone.echo)
@@ -211,7 +213,6 @@ export class Game {
     this.happen(false)
     this.clear(); this.badges()
     this.sound?.setActive(true); this.sound?.turnOver()
-    this.room.focus(true)
     this.go('making', true)
   }
 
@@ -398,7 +399,6 @@ export class Game {
         ball.root.quaternion.copy(tilt.setFromAxisAngle(LEVEL, 0.7 * low + this.held.x * 2)).multiply(flat)
       }
     }
-    if (playing && this.first > FIRST * 0.5 && this.first - dt <= FIRST * 0.5) room.focus()
     this.litter.draw([...play.missed, ...play.caught], between)
     const { x, y, z } = ball.root.position
     room.below([x, y, z], !!flying)
@@ -406,6 +406,9 @@ export class Game {
     // The camera.
     const target = playing ? this.behind(dt) : this.above()
     this.moving = Math.min(1, this.moving + dt / (this.calm.matches ? 0.5 : MOVE))
+    // The sun moves from its place over the desk to the room's own as you leave, and back again as you return.
+    const turn = Math.min(2, playing ? this.first / (FIRST * 0.5) : 3 * (1 - this.moving))
+    if (turn !== this.turned) { this.turned = turn; room.focus(turn) }
     if (this.from && this.moving < 1) {
       const t = smooth(0, 1, this.moving), { from } = this
       // Keep the ball in sight while you pick it up.

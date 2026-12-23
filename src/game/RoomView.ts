@@ -4,7 +4,7 @@ import {
 } from 'three'
 import type { Material } from 'three'
 import { BIN, RADIUS } from '../sim/Ball.ts'
-import { mulberry32 } from '../sim/Noise.ts'
+import { lerp, mulberry32, smooth } from '../sim/Noise.ts'
 import type { Vec } from '../sim/Wind.ts'
 import { DESK, ZONES, sun } from '../sim/Zones.ts'
 import type { Box, Zone, ZoneId } from '../sim/Zones.ts'
@@ -163,6 +163,28 @@ function furniture(zone: Zone) {
       s.box([a, b, c, d, e + 0.1, f], C.white).face(C.white, [a, c, e + 0.1], [a, d, e], [a, d, e + 0.1]).face(C.white, [b, c, e + 0.1], [b, d, e + 0.1], [b, d, e]).face('#e7efe9', [b, d, e], [a, d, e], [a, c, e + 0.1], [b, c, e + 0.1])
       for (let i = 0; i < 3; i++) s.box([a + 0.08, b - 0.08, c - 0.008, c, e + 0.16 + i * 0.05, e + 0.18 + i * 0.05], C.slate)
       s.box([b - 0.2, b - 0.14, c - 0.006, c, f - 0.12, f - 0.08], '#58d68d')
+    } else if (prop === 'lab') {
+      // A bench of cupboards with a dark top, and its front towards the middle of the room.
+      const left = z < 0, front = left ? f : e, n = left ? 1 : -1, doors = Math.round((b - a) / 0.5), wide = (b - a - 0.08) / doors
+      const part = (x0: number, x1: number, y0: number, y1: number, out: number, colour: string) => s.box([x0, x1, y0, y1, Math.min(front, front + n * out), Math.max(front, front + n * out)], colour)
+      s.box([a + 0.04, b - 0.04, 0, d - 0.05, e + 0.04, f - 0.04], C.wood).box([a, b, d - 0.05, d, e, f], C.slate, '#3f545d')
+      for (let i = 0; i < doors; i++) { const m = a + 0.04 + i * wide; part(m + 0.015, m + wide - 0.015, 0.1, d - 0.09, -0.028, C.woodLight); part(m + wide - 0.07, m + wide - 0.05, 0.55, 0.7, -0.012, C.cream) }
+      for (let i = 0; i < doors; i++) {
+        const m = a + 0.29 + i * wide, colour = [C.leaf, C.orange, '#8a6fc0', C.red, C.blue][(i + (left ? 0 : 3)) % 5]!, kind = (i + (left ? 0 : 1)) % 4
+        if (kind === 0) s.drum([m, d, z], 0.085, 0.032, 0.13, colour, 14).drum([m, d + 0.13, z], 0.026, 0.026, 0.07, '#dcefe9', 10).drum([m, d + 0.2, z], 0.034, 0.034, 0.012, '#dcefe9', 10)
+        else if (kind === 1) { s.box([m - 0.14, m + 0.14, d, d + 0.02, z - 0.04, z + 0.04], C.woodDark).box([m - 0.14, m + 0.14, d + 0.1, d + 0.115, z - 0.04, z + 0.04], C.woodDark); for (let k = 0; k < 5; k++) s.drum([m - 0.11 + k * 0.055, d + 0.02, z], 0.017, 0.017, 0.16, [C.red, C.yellow, C.leaf, C.blue, '#8a6fc0'][k]!, 8) }
+        // A Bunsen burner, and a microscope.
+        else if (kind === 2) s.drum([m, d, z], 0.06, 0.05, 0.02, C.dark).drum([m, d + 0.02, z], 0.015, 0.015, 0.14, C.yellow, 8).drum([m, d + 0.16, z], 0.02, 0.028, 0.05, '#5fb4e6', 8).drum([m, d + 0.21, z], 0.028, 0, 0.09, '#8fd0f2', 8)
+        else s.box([m - 0.07, m + 0.07, d, d + 0.03, z - 0.09, z + 0.09], C.dark).box([m - 0.055, m + 0.055, d + 0.12, d + 0.135, z - 0.06, z + 0.06], C.dark).bar([m + 0.055, d + 0.02, z], [m + 0.055, d + 0.27, z], 0.035, C.white).bar([m + 0.06, d + 0.26, z], [m - 0.02, d + 0.26, z], 0.035, C.white).bar([m - 0.005, d + 0.16, z], [m - 0.05, d + 0.36, z], 0.042, C.white)
+        if (i % 2) s.drum([m, 0.6, front + n * 0.28], 0.17, 0.17, 0.045, C.woodLight, 14).drum([m, 0.03, front + n * 0.28], 0.03, 0.03, 0.57, C.slate, 8).drum([m, 0, front + n * 0.28], 0.18, 0.05, 0.05, C.slate, 5)
+      }
+    } else if (prop === 'fume') {
+      // A fume cupboard: something green behind a glass front, half open, and a duct up to the ceiling.
+      s.box([a, b, 0, 0.9, e, f], C.steel).box([a - 0.03, b, 0.9, 0.95, e - 0.02, f + 0.02], C.slate).box([a, b, 0.95, d, e, f], C.white).box([x - 0.16, x + 0.16, d, zone.room[3], z - 0.16, z + 0.16], '#8fb5ad')
+      for (const at of [e + 0.02, z + 0.01]) s.box([a - 0.012, a, 0.08, 0.84, at, at + (f - e) / 2 - 0.03], '#7fada3').box([a - 0.028, a - 0.012, 0.7, 0.72, at + 0.2, at + 0.4], C.slate)
+      s.box([a - 0.004, a, 1, 1.9, e + 0.1, f - 0.1], C.dark).box([a - 0.012, a - 0.004, 1.35, 1.9, e + 0.1, f - 0.1], '#9fcfcb').box([a - 0.03, a - 0.004, 1.32, 1.355, e + 0.08, f - 0.08], C.cream)
+      s.add(new CircleGeometry(0.1, 16).rotateY(-Math.PI / 2).translate(a - 0.006, 1.12, z - 0.12), '#7fe08a').box([a - 0.006, a - 0.004, 1.2, 1.3, z - 0.145, z - 0.095], '#7fe08a')
+      s.box([a - 0.006, a, 2, 2.2, z - 0.1, z + 0.1], C.yellow).box([a - 0.008, a, 2.08, 2.17, z - 0.012, z + 0.012], C.dark).box([a - 0.008, a, 2.03, 2.055, z - 0.012, z + 0.012], C.dark)
     } else if (prop === 'lockers') {
       const n = Math.round((b - a) / 0.4)
       s.box([a, b, 0, 0.08, e + 0.03, f], C.slate).box([a, b, 0.08, d, e + 0.012, f], C.slate)
@@ -233,6 +255,23 @@ function dressing(zone: Zone, id: ZoneId) {
     ;['#3f8fc4', '#d4553f', '#4f9a63'].forEach((colour, i) => { far(1.9 - i * 0.2, 1.95 - i * 0.2, -0.9, -0.82, colour, 0.036); far(1.905 - i * 0.2, 1.945 - i * 0.2, -0.75, [0.1, -0.15, 0.25][i]!, C.slate, 0.036) })
     far(1.2, 1.75, 0.4, 0.95, '#8cc9e8', 0.036); far(1.25, 1.5, 0.46, 0.62, C.orange, 0.038); far(1.25, 1.64, 0.66, 0.8, C.yellow, 0.038)
     clock(2.58, 0); door(1.35, 2.05, C.blue); plant(3.7, 0.72, -1.95, 0.9)
+  } else if (id === 'science-lab') {
+    // The periodic table.
+    far(1.13, 2.23, -1, 1, C.white, 0.03)
+    for (let row = 0; row < 9; row++) for (let i = 0; i < 18; i++) {
+      if (row > 6 ? i < 3 || i > 16 : i >= [1, 2, 2, 18, 18, 18, 18][row]! && i < [17, 12, 12, 18, 18, 18, 18][row]!) continue
+      const y = 2.1 - row * 0.1 - (row > 6 ? 0.05 : 0), at = -0.945 + i * 0.105
+      far(y, y + 0.088, at, at + 0.093, row > 6 ? '#ee8fae' : i === 17 ? '#8a6fc0' : i > 11 ? i - row > 11 ? C.leaf : '#8cc9e8' : i > 1 ? C.yellow : i || !row ? C.orange : C.red, 0.034)
+    }
+    clock(2.68, 0)
+    // The skeleton, on its stand.
+    const x = x1 - 0.38, z = -1.33, bone = (y0: number, a: number, y1: number, b: number, thick = 0.03, out = 0) => s.bar([x, y0, z + a], [x - out, y1, z + b], thick, C.cream)
+    s.drum([x + 0.1, 0, z], 0.2, 0.17, 0.04, C.slate, 14).bar([x + 0.1, 0.04, z], [x + 0.1, 1.72, z], 0.022, C.slate).bar([x + 0.1, 1.71, z], [x, 1.71, z], 0.022, C.slate)
+    s.ball([x, 1.62, z], 0.105, C.cream).box([x - 0.085, x + 0.03, 1.49, 1.55, z - 0.05, z + 0.05], C.cream); for (const k of [-0.042, 0.042]) s.box([x - 0.106, x - 0.06, 1.6, 1.645, z + k - 0.022, z + k + 0.022], C.dark)
+    bone(1.5, 0, 0.98, 0, 0.034); bone(1.42, -0.19, 1.42, 0.19)
+    for (let i = 0; i < 5; i++) { const y = 1.36 - i * 0.065, half = [0.12, 0.15, 0.16, 0.15, 0.12][i]!; s.box([x - 0.09, x - 0.07, y, y + 0.024, z - half, z + half], C.cream); for (const k of [-half, half - 0.02]) s.box([x - 0.09, x + 0.03, y, y + 0.024, z + k, z + k + 0.02], C.cream) }
+    s.box([x - 0.05, x + 0.05, 0.9, 1, z - 0.13, z + 0.13], C.cream)
+    for (const k of [-1, 1]) { bone(1.42, k * 0.19, 1.13, k * 0.24); bone(1.13, k * 0.24, 0.86, k * 0.25, 0.026, 0.05); bone(0.92, k * 0.09, 0.5, k * 0.1, 0.036); bone(0.5, k * 0.1, 0.1, k * 0.1); s.box([x - 0.15, x + 0.03, 0.07, 0.1, z + k * 0.1 - 0.03, z + k * 0.1 + 0.03], C.cream) }
   } else if (id === 'corridor') {
     // The fire door at the far end, standing open: that's where the draught gets in. WindView hangs the door itself.
     far(0, 2.16, -0.66, 0.66, C.cream, 0.03); far(0, 2.1, -0.6, 0.6, '#f4fff9', 0.034); far(2.3, 2.52, -0.34, 0.34, '#2f9a5f', 0.05); far(2.36, 2.46, -0.24, 0.02, C.white, 0.054); far(2.36, 2.46, 0.1, 0.24, C.white, 0.054)
@@ -284,23 +323,23 @@ export class RoomView {
   readonly root = new Group()
   readonly zone: Zone
   private light = new DirectionalLight('#ffe2a8', 2.75)
-  private away: Vector3
+  private walls: Mesh
+  private shafts: Mesh
+  private boards: Mesh
   private spot: Mesh<PlaneGeometry, MeshBasicMaterial>
 
   constructor(id: ZoneId, coarse: boolean) {
     const zone: Zone = this.zone = ZONES[id], hall = id === 'sports-hall'
     const solid = shell(zone, id).mesh(low()), things = furniture(zone).mesh(low()), more = dressing(zone, id).mesh(low()), boards = floor(zone.room, hall).mesh(low())
     for (const m of [solid, things, more]) m.castShadow = m.receiveShadow = true
-    boards.receiveShadow = true
-    this.root.add(solid, things, more, boards, bin(zone), this.beams(), new HemisphereLight('#eef9f4', '#d8a878', 2.05))
+    this.walls = solid; this.shafts = this.beams(); this.boards = boards
+    this.root.add(solid, things, more, boards, bin(zone), this.shafts, new HemisphereLight('#eef9f4', '#d8a878', 2.05))
     if (hall) {
       // Painted on after the boards, one colour over the other.
       const lines = court().mesh(low({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }))
       lines.renderOrder = 1; lines.receiveShadow = true
       this.root.add(lines)
     }
-    const { along, fall } = sun(zone)
-    this.away = new Vector3(-along, fall, -1).normalize()
     this.light.castShadow = true; this.light.shadow.mapSize.setScalar(coarse ? 2048 : 3072)
     this.root.add(this.light, this.light.target)
     this.focus()
@@ -329,9 +368,15 @@ export class RoomView {
     mesh.renderOrder = 2
     return mesh
   }
-  /** Spreads the shadow map over the part of the room you can see, or squeezes it onto the sheet on your desk, where every crease needs a crisp one. */
-  focus(near = false) {
-    const { light, away } = this, { camera } = light.shadow, [x0, x1, , y1, z0, z1] = this.zone.room, at = near ? new Vector3(0, DESK[3], 0) : new Vector3(this.zone.far / 2, 0.5, 0)
+  /**
+   * Spreads the shadow map over the part of the room you can see, or squeezes it onto the sheet on your desk, where every crease needs a crisp one.
+   * The desk has the same light in every room, with no walls in its way, so that nothing changes while you choose one. From 0 to 1 the sun moves from there to its place in this room.
+   */
+  focus(turn = 2) {
+    const near = turn <= 1, from = sun(ZONES.classroom), to = sun(this.zone), t = smooth(0, 1, turn), away = new Vector3(-lerp(from.along, to.along, t), lerp(from.fall, to.fall, t), -1).normalize()
+    // The floor is mostly outside the small shadow map, which would cut the desk's shadow short.
+    this.walls.castShadow = this.boards.receiveShadow = this.shafts.visible = !near
+    const { light } = this, { camera } = light.shadow, [x0, x1, , y1, z0, z1] = this.zone.room, at = near ? new Vector3(0, DESK[3], 0) : new Vector3(this.zone.far / 2, 0.5, 0)
     light.target.position.copy(at); light.position.copy(at).addScaledVector(away, 24)
     const right = new Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), sides = [Infinity, -Infinity, Infinity, -Infinity]
     if (near) sides.splice(0, 4, -0.5, 0.5, -0.5, 0.5)

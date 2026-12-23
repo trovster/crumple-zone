@@ -14,7 +14,7 @@ interface Burst { level: number; long: number; from: number; to?: number; q?: nu
 /** The sound of each thing that blows: the pitch of the air in still weather and at full strength, how sharp it is, and the hum of a motor. */
 const BLOWS: Record<Source, { type: BiquadFilterType; low: number; high: number; q: number; level: number; motor?: number }> = {
   window: { type: 'bandpass', low: 260, high: 720, q: 0.7, level: 0.2 }, fan: { type: 'bandpass', low: 420, high: 1150, q: 0.6, level: 0.13, motor: 98 },
-  aircon: { type: 'bandpass', low: 700, high: 1500, q: 0.45, level: 0.12, motor: 60 }, draught: { type: 'bandpass', low: 380, high: 880, q: 3.2, level: 0.3 }, drum: { type: 'lowpass', low: 260, high: 900, q: 0.6, level: 0.17, motor: 73 },
+  aircon: { type: 'bandpass', low: 700, high: 1500, q: 0.45, level: 0.12, motor: 60 }, vent: { type: 'lowpass', low: 220, high: 760, q: 0.9, level: 0.19, motor: 82 }, draught: { type: 'bandpass', low: 380, high: 880, q: 3.2, level: 0.3 }, drum: { type: 'lowpass', low: 260, high: 900, q: 0.6, level: 0.17, motor: 73 },
 }
 
 /** Paper, air and an empty room, all synthesised. There are no recordings to download. */

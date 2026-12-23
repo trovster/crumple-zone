@@ -105,7 +105,7 @@ test('the bin never overflows and the floor holds 30', () => {
 })
 test('1,000 random throws all stop within 10 s, inside the room', () => {
   for (let i = 0; i < 1000; i++) {
-    const zone = zones[i % 5][1], ball = B.launch(zone, random(), (random() - 0.5) * 1.5), [x0, x1, y0, y1, z0, z1] = zone.room, start = random() * 60, force = random()
+    const zone = zones[i % zones.length][1], ball = B.launch(zone, random(), (random() - 0.5) * 1.5), [x0, x1, y0, y1, z0, z1] = zone.room, start = random() * 60, force = random()
     let t = 0
     for (; t < 10 && !ball.asleep; t += B.STEP) {
       B.step(zone, ball, start + t, force)

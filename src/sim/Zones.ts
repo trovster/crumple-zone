@@ -3,7 +3,7 @@ import type { Wind } from './Wind.ts'
 /** [x from, x to, y from, y to, z from, z to] */
 export type Box = [number, number, number, number, number, number]
 export type Prop =
-  | 'desk' | 'pupil' | 'teacher' | 'cabinet' | 'armchair' | 'table' | 'counter' | 'fridge' | 'bench' | 'aircon' | 'lockers' | 'pegs'
+  | 'desk' | 'pupil' | 'teacher' | 'cabinet' | 'armchair' | 'table' | 'counter' | 'fridge' | 'bench' | 'aircon' | 'lab' | 'fume' | 'lockers' | 'pegs'
   | 'drum' | 'board' | 'arm' | 'seats' | 'mats' | 'balls'
 export interface Zone {
   name: string
@@ -52,6 +52,11 @@ export const ZONES = {
     name: 'Computer room', far: 3.2, loft: 52, room: [-3.2, 4, 0, 3, -2.4, 2.5], windows: windows(-1.6, 3.2, 1.8, 2), sill: 1, lintel: 2.85, echo: 0.3,
     winds: [{ source: 'aircon', at: [2, 2.8, 0.9], to: -90, up: -60, wide: 0.6, spread: 0.18, speed: 10, reach: 4, rhythm: { kind: 'steady' } }],
     solids: [desk, { prop: 'aircon', box: [1.4, 2.6, 2.68, 3, 0.85, 1.5] }, { prop: 'bench', box: [0.5, 3.9, 0, 0.72, -2.38, -1.65] }, { prop: 'bench', box: [0.5, 3.9, 0, 0.72, 1.75, 2.48] }],
+  },
+  'science-lab': {
+    name: 'Science lab', far: 3.6, loft: 52, room: [-3.2, 4.4, 0, 3.2, -2.4, 2.7], windows: windows(-1.8, 3.6, 1.8, 2), sill: 1.05, lintel: 2.95, echo: 0.5,
+    winds: [{ source: 'vent', at: [1.6, 0, 0], to: 0, up: 90, wide: 0.65, spread: 0.12, speed: 11, reach: 4, rhythm: { kind: 'gust', every: 5, low: 0.35 } }],
+    solids: [desk, { prop: 'lab', box: [0.6, 4.3, 0, 0.9, -2.38, -1.75] }, { prop: 'lab', box: [0.9, 3, 0, 0.9, 1.4, 2.05] }, { prop: 'fume', box: [3.75, 4.4, 0, 2.3, 1.3, 2.6] }],
   },
   corridor: {
     name: 'Corridor', far: 4, loft: 44, room: [-3.2, 10, 0, 3.4, -1.5, 1.5], windows: windows(0, 2, 1.25, 5), sill: 1, lintel: 3, echo: 0.9,

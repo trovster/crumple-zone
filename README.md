@@ -6,13 +6,14 @@
 
 A waste-paper-basket game, built with three.js. Choose a sheet of paper, crumple it and throw it into the bin, allowing for whatever is blowing in the room. The only score is how many you get in a row.
 
-There are five rooms, each with its own wind, and nine papers: lined, graph, newspaper and six colours.
+There are six rooms, each with its own wind, and nine papers: lined, graph, newspaper and six colours.
 
 | Room | What's blowing |
 | --- | --- |
 | Classroom | An open window, in gusts from the left |
 | Staff room | A desk fan, turning from side to side |
 | Computer room | An air con unit, steadily down and across |
+| Science lab | A vent in the floor, straight up in gusts |
 | Corridor | A draught from the fire door, straight at you |
 | Sports hall | Two big fans, one from each side |
 
@@ -36,7 +37,7 @@ Use Node 24 (`.nvmrc`). Run `npm ci`, then `npm run dev`. `npm test` checks the 
 
 Add these to the URL to jump to a view:
 
-- `?zone=classroom|staff-room|computer-room|corridor|sports-hall`, `?paper=lined|graph|news|red|orange|yellow|green|blue|pink` and `?throw=drag|flick` choose for you.
+- `?zone=classroom|staff-room|computer-room|science-lab|corridor|sports-hall`, `?paper=lined|graph|news|red|orange|yellow|green|blue|pink` and `?throw=drag|flick` choose for you.
 - `?at=throw` skips the opening.
 - `?wind=0` to `?wind=1` holds the wind at one strength.
 - `?touch` shows the touch hints on a computer.

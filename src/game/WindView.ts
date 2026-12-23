@@ -22,6 +22,8 @@ interface Flap {
   wall?: 1 | -1
   /** Curtains hang in folds. */
   folds?: number
+  /** Tied to the floor: it lies there until the air stands it up. */
+  rises?: true
 }
 const DOWN = 7
 const ACROSS = 6
@@ -40,6 +42,10 @@ function flaps(zone: Zone): Flap[] {
     }
     case 'fan': return [...ribbons(first, [-0.12, 0, 0.12], 0, 0.1, 0.42, [C.red, C.yellow, C.blue]), paper(x1 - 0.045, 2.05, 0.42, 90, 0.38, 0.5, C.yellow, -1), paper(x1 - 0.045, 2.05, -1.95, 90, 0.38, 0.5, '#ee8fae', -1), ...streamers(high, 0.85, [2.3, 0.66], [2.75, -0.75], [3.4, 0.4])]
     case 'aircon': return [...[-0.42, -0.14, 0.14, 0.42].map((x, i): Flap => ({ at: [first.at[0] + x, first.at[1] - 0.1, first.at[2] + 0.02], wide: 0.03, long: 0.46, colour: [C.red, C.yellow, C.blue, C.orange][i]!, heavy: 2.6 })), paper(x1 - 0.045, 2.1, -1.55, 90, 0.4, 0.55, '#8cc9e8', -1), ...streamers(high, 0.6, [2.6, -0.75], [3.3, 0.8], [3.6, -0.42])]
+    case 'vent': return [
+      ...Array.from({ length: 8 }, (_, i): Flap => { const a = (i + 0.5) * Math.PI / 4; return { at: [first.at[0] + Math.cos(a) * 0.34, 0.02, first.at[2] + Math.sin(a) * 0.34], wide: 0.03, long: 0.5, colour: [C.red, C.yellow, C.blue, C.orange][i % 4]!, heavy: 4, rises: true } }),
+      ...streamers(high, 0.85, [1.75, -0.62], [2.1, 0.6], [2.75, -0.7], [3.2, 0.72]),
+    ]
     case 'draught': return [
       ...[1.9, 3.9, 6.1, 8.3].map((x, i) => paper(x, 2.35, z0 + 0.03, 0, 0.36, 0.5, [C.cream, C.yellow, '#8cc9e8', '#ee8fae'][i]!, 1)),
       ...streamers(high, 0.75, [2.7, 0.7], [3.4, -0.72], [4.6, 0.75], [5.6, -0.7]), ...[-0.35, 0, 0.35].map((z, i): Flap => ({ at: [9.7, 2.08, z], wide: 0.05, long: 0.7, colour: [C.red, C.yellow, C.blue][i]!, heavy: 1.8 })),
@@ -79,6 +85,7 @@ function mounts(zone: Zone) {
   for (const wind of zone.winds) {
     const [x, y, z] = wind.at
     if (wind.source === 'fan') s.drum([x, 1.24, z + 0.02], 0.12, 0.1, 0.025, C.blue, 16).bar([x, 1.26, z + 0.06], [x, y, z + 0.06], 0.026, C.cream)
+    if (wind.source === 'vent') { s.box([x - 0.42, x + 0.42, 0.001, 0.014, z - 0.42, z + 0.42], C.steel).box([x - 0.37, x + 0.37, 0.014, 0.015, z - 0.37, z + 0.37], C.dark); for (let i = 0; i < 9; i++) s.box([x - 0.345 + i * 0.08, x - 0.295 + i * 0.08, 0.015, 0.022, z - 0.37, z + 0.37], '#8fb5ad') }
     if (wind.source === 'window') {
       const w = zone.windows.find(w => w.from < x && w.to > x)!, half = (w.to - w.from) / 2
       s.bar([w.from - 0.35, zone.lintel + 0.11, z0 + 0.09], [w.to + 0.35, zone.lintel + 0.11, z0 + 0.09], 0.028, C.woodDark)
@@ -107,7 +114,9 @@ export class WindView {
 
   constructor(zone: Zone) {
     this.zone = zone
-    this.flaps = flaps(zone).map((flap, i) => ({ flap, lift: 0, phase: i * 1.7, way: new Vector3(1, 0, 0) }))
+    // Air that goes straight up blows ribbons outwards from its middle. Anything else turns them its own way.
+    const { source, at: [x, , z] } = zone.winds[0]!
+    this.flaps = flaps(zone).map((flap, i) => ({ flap, lift: 0, phase: i * 1.7, way: source === 'vent' && Array.isArray(flap.at) ? new Vector3(flap.at[0] - x, 0, flap.at[2] - z).normalize() : new Vector3(1, 0, 0) }))
     const cloth = new BufferGeometry(), each = (DOWN + 1) * (ACROSS + 1), index: number[] = [], paint: number[] = [], colour = new Color()
     this.flaps.forEach(({ flap }, n) => {
       for (let j = 0; j <= DOWN; j++) for (let i = 0; i <= ACROSS; i++) {
@@ -157,17 +166,17 @@ export class WindView {
       else { const { on, side, down, out } = flap.at, d = facing(on, time); v.set(...d); run.set(-d[2], 0, d[0]).normalize(); here.set(...on.at).addScaledVector(v, out).addScaledVector(run, side); here.y -= down }
       if (!ribbon) { const a = flap.run! * Math.PI / 180; run.set(Math.cos(a), 0, Math.sin(a)) }
       // The air just below its top edge, and a little way out from the wall.
-      const near = Array.isArray(flap.at) ? [here.x + (ribbon || flap.run === 0 ? 0 : flap.wall! * 0.15), here.y - flap.long * 0.45, here.z + (flap.run === 0 ? flap.wall! * 0.2 : 0)] as Vec : [here.x, here.y, here.z] as Vec
+      const near = Array.isArray(flap.at) ? [here.x + (ribbon || flap.run === 0 ? 0 : flap.wall! * 0.15), here.y + flap.long * (flap.rises ? 0.45 : -0.45), here.z + (flap.run === 0 ? flap.wall! * 0.2 : 0)] as Vec : [here.x, here.y, here.z] as Vec
       const w = air(this.zone.winds, near, time, force), flat = Math.hypot(w[0], w[2]), speed = Math.hypot(...w)
       if (ribbon) { if (flat > 0.05) f.way.lerp(v.set(w[0] / flat, 0, w[2] / flat), 1 - Math.exp(-6 * dt)).normalize() }
       else if (flap.run) f.way.set(flap.wall!, 0, 0); else f.way.set(0, 0, flap.wall!)
-      const push = ribbon ? flat : Math.max(Math.abs(w[0] * f.way.x + w[2] * f.way.z), speed * 0.55), lift = Math.min(1.45, Math.atan((push / flap.heavy) ** 2))
+      const push = ribbon ? Math.hypot(flat, Math.max(0, w[1])) : Math.max(Math.abs(w[0] * f.way.x + w[2] * f.way.z), speed * 0.55), lift = Math.min(1.45, Math.atan((push / flap.heavy) ** 2))
       f.lift += (lift - f.lift) * (1 - Math.exp(-7 * dt))
       const shake = smooth(0.2, 5, speed) * (ribbon ? 0.42 : flap.folds ? 0.2 : 0.26), quick = 7 + speed * 1.5
       for (let j = 0; j <= DOWN; j++) {
         const q = j / DOWN
         if (j) {
-          const a = Math.max(ribbon ? -2 : 0, f.lift * (flap.folds ? 0.35 + 0.65 * q : 0.7 + 0.3 * q) + shake * Math.sin(time * quick - q * 5 + f.phase) * q)
+          const a = (flap.rises ? Math.PI / 2 : 0) + Math.max(ribbon && !flap.rises ? -2 : 0, f.lift * (flap.folds ? 0.35 + 0.65 * q : 0.7 + 0.3 * q) + shake * Math.sin(time * quick - q * 5 + f.phase) * q)
           v.copy(f.way).multiplyScalar(Math.sin(a) * flap.long / DOWN).addScaledVector(down, Math.cos(a) * flap.long / DOWN)
           here.add(v)
         }
@@ -200,7 +209,7 @@ export class WindView {
         } else {
           // Somewhere new in the stream, mostly near where it crosses the way you throw.
           const wind = winds[n % winds.length]!, d = facing(wind, time), far = random() * Math.min(4.2, wind.reach), a = random() * 7, r = Math.sqrt(random()) * (wind.wide + wind.spread * far) * 0.95
-          head.set(...wind.at).addScaledVector(v.set(...d), far); head.y += Math.sin(a) * r; head.addScaledVector(run.set(-d[2], 0, d[0]).normalize(), Math.cos(a) * r)
+          head.set(...wind.at).addScaledVector(v.set(...d), far).addScaledVector(run.set(-d[2], 0, d[0]).normalize(), Math.cos(a) * r).addScaledVector(v.cross(run), Math.sin(a) * r)
         }
         for (const p of trail) p.copy(head)
         wisp.age = 0; wisp.life = 0.7 + random() * 0.9

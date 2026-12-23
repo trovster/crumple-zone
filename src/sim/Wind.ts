@@ -1,6 +1,6 @@
 export type Vec = [number, number, number]
 /** What the air comes out of. */
-export type Source = 'window' | 'fan' | 'aircon' | 'draught' | 'drum'
+export type Source = 'window' | 'fan' | 'aircon' | 'vent' | 'draught' | 'drum'
 export type Rhythm = { kind: 'steady' } | { kind: 'gust'; every: number; /** The share of it that never stops. */ low: number } | { kind: 'sweep'; every: number; /** Degrees to either side. */ to: number }
 
 /** One thing that blows. Distances are in metres, speeds in metres a second and angles in degrees. */
