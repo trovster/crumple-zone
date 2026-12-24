@@ -53,48 +53,60 @@ try {
     console.log(`${file}  ${Math.round(bytes.length / 1024)} KB`)
   }
   const shot = async (options = {}) => (await send('Page.captureScreenshot', { format: 'png', ...options })).data
-  await send('Page.enable')
+  if (process.argv.includes('--newspaper')) {
+    // Use the game's flat canvas without loading its scene.
+    await open(`${URL_}src/game/Papers.ts`, 1050, 1485)
+    const webp = await run(`(async () => {
+      const { sheet } = await import('/src/game/Papers.ts')
+      const canvas = sheet('news')
+      if (canvas.width !== 1050 || canvas.height !== 1485) throw new Error('Expected a 1050 × 1485 portrait newspaper')
+      return canvas.toDataURL('image/webp', 0.94).split(',')[1]
+    })()`)
+    save('brand/newspaper.webp', webp)
+  } else {
+    await send('Page.enable')
 
-  // 1. Icons, square and full-bleed: iOS and Android cut their own corners.
-  const icon = dataUrl('image/svg+xml', read('brand/icon.svg')), logo = dataUrl('image/svg+xml', read('public/assets/ui/logo.svg'))
-  for (const [name, size] of [['favicon-32', 32], ['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512]]) {
-    await open(dataUrl('text/html', `<body style="margin:0"><img src="${icon}" style="display:block;width:100vw">`), size, size)
-    save(`public/assets/ui/${name}.png`, await shot())
+    // 1. Icons, square and full-bleed: iOS and Android cut their own corners.
+    const icon = dataUrl('image/svg+xml', read('brand/icon.svg')), logo = dataUrl('image/svg+xml', read('public/assets/ui/logo.svg'))
+    for (const [name, size] of [['favicon-32', 32], ['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512]]) {
+      await open(dataUrl('text/html', `<body style="margin:0"><img src="${icon}" style="display:block;width:100vw">`), size, size)
+      save(`public/assets/ui/${name}.png`, await shot())
+    }
+
+    // 2. The loading screen's logo as pixels, for the launch images: as wide as an iPhone needs it (420 px at 3x).
+    save('brand/splash.webp', (await run(`(async () => {
+      const image = new Image(); image.src = '${dataUrl('image/svg+xml', read('brand/splash.svg'))}'; await image.decode()
+      const canvas = Object.assign(document.createElement('canvas'), { width: 1260, height: 780 })
+      canvas.getContext('2d').drawImage(image, 0, 0, 1260, 780)
+      return canvas.toDataURL('image/webp', 0.92)
+    })()`)).split(',')[1])
+
+    // 3. The social card: a ball on its way down to the bin. Time only passes when the script says so, so it comes out the same every time.
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.requestAnimationFrame = () => 0; Math.random = () => 0.02' })
+    await open(`${URL_}?at=throw&zone=classroom&paper=lined&wind=0.5`, 1200, 630)
+    for (let t = 0; !(await run('!!window.game')); t++) {
+      if (t > 300) throw new Error('The game did not load')
+      await sleep(100)
+    }
+    await run(`(async () => {
+      document.querySelectorAll('#app > :not(canvas), #splash').forEach(e => e.style.display = 'none')
+      game.ratio = 2; game.resize() // Twice the pixels, for smooth edges.
+      const V = game.camera.position.constructor, frames = n => { for (let i = 0; i < n; i++) game.frame(game.last + 1000 / 60) }
+      frames(90)
+      game.launch({ power: 0.44, heading: -0.155 })
+      frames(52)
+      game.behind = () => ({ eye: new V(1.5, 1.5, 0.62), at: new V(2.5, 0.78, 0.02), fov: 58, dx: 300, dy: 20 })
+      game.ball.root.scale.setScalar(1.5); game.draw(0)
+      const image = new Image(); image.src = '${logo}'
+      image.style.cssText = 'position:absolute;left:52px;top:112px;width:560px;filter:drop-shadow(0 3px 18px rgb(16 44 36 / 0.7))'
+      const line = Object.assign(document.createElement('p'), { textContent: 'How good is your aim?' })
+      line.style.cssText = 'position:absolute;left:52px;top:408px;width:560px;text-align:center;font-size:46px;font-weight:600;text-shadow:0 2px 16px rgb(16 44 36 / 0.85)'
+      game.root.append(image, line)
+      await image.decode()
+    })()`)
+    await sleep(300)
+    save('public/assets/img/og-image.jpg', await shot({ format: 'jpeg', quality: 88 }))
   }
-
-  // 2. The loading screen's logo as pixels, for the launch images: as wide as an iPhone needs it (420 px at 3x).
-  save('brand/splash.webp', (await run(`(async () => {
-    const image = new Image(); image.src = '${dataUrl('image/svg+xml', read('brand/splash.svg'))}'; await image.decode()
-    const canvas = Object.assign(document.createElement('canvas'), { width: 1260, height: 780 })
-    canvas.getContext('2d').drawImage(image, 0, 0, 1260, 780)
-    return canvas.toDataURL('image/webp', 0.92)
-  })()`)).split(',')[1])
-
-  // 3. The social card: a ball on its way down to the bin. Time only passes when the script says so, so it comes out the same every time.
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.requestAnimationFrame = () => 0; Math.random = () => 0.02' })
-  await open(`${URL_}?at=throw&zone=classroom&paper=lined&wind=0.5`, 1200, 630)
-  for (let t = 0; !(await run('!!window.game')); t++) {
-    if (t > 300) throw new Error('The game did not load')
-    await sleep(100)
-  }
-  await run(`(async () => {
-    document.querySelectorAll('#app > :not(canvas), #splash').forEach(e => e.style.display = 'none')
-    game.ratio = 2; game.resize() // Twice the pixels, for smooth edges.
-    const V = game.camera.position.constructor, frames = n => { for (let i = 0; i < n; i++) game.frame(game.last + 1000 / 60) }
-    frames(90)
-    game.launch({ power: 0.44, heading: -0.155 })
-    frames(52)
-    game.behind = () => ({ eye: new V(1.5, 1.5, 0.62), at: new V(2.5, 0.78, 0.02), fov: 58, dx: 300, dy: 20 })
-    game.ball.root.scale.setScalar(1.5); game.draw(0)
-    const image = new Image(); image.src = '${logo}'
-    image.style.cssText = 'position:absolute;left:52px;top:112px;width:560px;filter:drop-shadow(0 3px 18px rgb(16 44 36 / 0.7))'
-    const line = Object.assign(document.createElement('p'), { textContent: 'How good is your aim?' })
-    line.style.cssText = 'position:absolute;left:52px;top:408px;width:560px;text-align:center;font-size:46px;font-weight:600;text-shadow:0 2px 16px rgb(16 44 36 / 0.85)'
-    game.root.append(image, line)
-    await image.decode()
-  })()`)
-  await sleep(300)
-  save('public/assets/img/og-image.jpg', await shot({ format: 'jpeg', quality: 88 }))
   ws.close()
 } finally {
   chrome?.kill('SIGKILL')
