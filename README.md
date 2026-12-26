@@ -4,6 +4,10 @@
 
 > **How good is your aim?**
 
+[![Play Crumple Zone](play-the-game.svg)](https://crumple-zone.games.trovster.com)
+<br>
+[Find out more](https://games.trovster.com/crumple-zone/)
+
 A waste-paper-basket game, built with three.js. Choose a sheet of paper, crumple it and throw it into the bin, allowing for whatever is blowing in the room. The only score is how many you get in a row.
 
 There are six rooms, each with its own wind, and nine papers: lined, graph, newspaper and six colours.
